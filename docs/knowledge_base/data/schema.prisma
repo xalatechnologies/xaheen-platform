@@ -1,0 +1,17 @@
+// Prisma schema (generated/exported from ERD Canvas)
+//
+// Source of truth for the diagram is:
+// - docs/knowledge_base/data/erd.canvas.json
+// Documentation diagram is:
+// - docs/knowledge_base/data/erd.mmd
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Add models below (or regenerate from ERD Canvas)

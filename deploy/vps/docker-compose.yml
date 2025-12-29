@@ -1,0 +1,75 @@
+# Auto-Claude VPS Docker Deployment
+# Run with: docker-compose up -d
+
+version: '3.8'
+
+services:
+  auto-claude:
+    build:
+      context: ../..
+      dockerfile: deploy/vps/Dockerfile
+    container_name: auto-claude
+    restart: unless-stopped
+    environment:
+      - DISPLAY=:99
+      - NODE_ENV=production
+      # API Keys - set in .env file
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      # Slack Integration
+      - SLACK_BOT_TOKEN=${SLACK_BOT_TOKEN}
+      - SLACK_SIGNING_SECRET=${SLACK_SIGNING_SECRET}
+      - SLACK_CHANNEL=${SLACK_CHANNEL:-#auto-claude}
+      # Ollama for local fallback
+      - OLLAMA_BASE_URL=http://ollama:11434
+    volumes:
+      # Persist data
+      - auto-claude-data:/app/data
+      # Mount projects directory
+      - ${PROJECTS_DIR:-./projects}:/app/projects
+      # SSH keys for git operations
+      - ~/.ssh:/root/.ssh:ro
+    ports:
+      - "3000:3000"  # API port
+    depends_on:
+      - redis
+      - ollama
+    networks:
+      - auto-claude-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: auto-claude-redis
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    networks:
+      - auto-claude-net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: auto-claude-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - auto-claude-net
+    # Uncomment for GPU support
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  auto-claude-data:
+  redis-data:
+  ollama-data:
+
+networks:
+  auto-claude-net:
+    driver: bridge

@@ -1,0 +1,45 @@
+{
+  "task": "Implement user authentication with OAuth",
+  "complexity": "standard",
+  "isAutoProfile": true,
+  "phaseModels": {
+    "spec": "sonnet",
+    "planning": "opus",
+    "coding": "sonnet",
+    "qa": "sonnet"
+  },
+  "phaseThinking": {
+    "spec": "medium",
+    "planning": "high",
+    "coding": "medium",
+    "qa": "high"
+  },
+  "agentic": {
+    "events": {
+      "enabled": true,
+      "transport": "supabase",
+      "emit_subtask_events": true,
+      "emit_session_events": true
+    },
+    "reflection": {
+      "enabled": true,
+      "self_critique_mode": "high_risk_only",
+      "max_revision_attempts": 3,
+      "confidence_threshold": 0.7
+    },
+    "orchestration": {
+      "enabled": true,
+      "dynamic_routing": true,
+      "cost_optimization": true
+    },
+    "governance": {
+      "enabled": true,
+      "checkpoint_mode": "auto",
+      "require_approval_for_high_risk": true
+    },
+    "audit": {
+      "enabled": true,
+      "level": "detailed"
+    }
+  }
+}

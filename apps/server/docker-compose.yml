@@ -1,0 +1,74 @@
+# Auto-Claude Server - Docker Compose
+# Usage: docker-compose up -d
+
+version: '3.8'
+
+services:
+  auto-claude-server:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - REDIS_URL=redis://redis:6379
+      - OLLAMA_BASE_URL=http://ollama:11434
+      # API keys - set these in .env file
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      # Slack - set these in .env file
+      - SLACK_BOT_TOKEN=${SLACK_BOT_TOKEN}
+      - SLACK_SIGNING_SECRET=${SLACK_SIGNING_SECRET}
+      - SLACK_APP_TOKEN=${SLACK_APP_TOKEN}
+      - SLACK_CHANNEL=${SLACK_CHANNEL:-#auto-claude}
+      # Provider fallback
+      - PROVIDER_FALLBACK_ORDER=claude,openrouter,ollama
+      - OFFLINE_MODE_ENABLED=true
+    volumes:
+      - ./projects:/app/projects
+      - ~/.ssh:/home/autoclaude/.ssh:ro
+    depends_on:
+      - redis
+      - ollama
+    restart: unless-stopped
+    networks:
+      - auto-claude-net
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - auto-claude-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+    networks:
+      - auto-claude-net
+    # Uncomment for GPU support
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  redis_data:
+  ollama_data:
+
+networks:
+  auto-claude-net:
+    driver: bridge

@@ -1,0 +1,10 @@
+{
+  "issues": {
+    "title": "GitHub Issues",
+    "description": "Manage and investigate GitHub issues"
+  },
+  "prs": {
+    "title": "Pull Requests",
+    "description": "Review and manage pull requests"
+  }
+}

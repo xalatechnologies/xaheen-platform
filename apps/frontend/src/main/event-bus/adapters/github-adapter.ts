@@ -1,0 +1,288 @@
+/**
+ * GitHub Service Adapter
+ * Automatically creates issues and PRs based on project events
+ */
+
+import type { Event, ServiceAdapter } from '../types';
+import { getEventBus } from '../event-bus';
+
+interface GitHubConfig {
+  token?: string;
+  owner?: string;
+  repo?: string;
+  enabled: boolean;
+}
+
+export class GitHubAdapter implements ServiceAdapter {
+  name = 'github';
+  private config: GitHubConfig;
+  private connected = false;
+  // Track issue numbers by specId for progress updates
+  private specToIssueMap: Map<string, number> = new Map();
+
+  constructor(config: GitHubConfig) {
+    this.config = config;
+  }
+
+  async connect(): Promise<void> {
+    if (!this.config.enabled || !this.config.token) {
+      console.warn('[GitHubAdapter] Disabled - no token configured');
+      return;
+    }
+
+    try {
+      // Test GitHub API connection
+      const response = await fetch('https://api.github.com/user', {
+        headers: {
+          'Authorization': `token ${this.config.token}`,
+          'Accept': 'application/vnd.github.v3+json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`GitHub API error: ${response.statusText}`);
+      }
+
+      this.connected = true;
+      console.warn('[GitHubAdapter] ✓ Connected');
+
+      // Subscribe to relevant events
+      const bus = getEventBus();
+      bus.on('bmad:artifact:approved', this.handleArtifactApproved.bind(this));
+      bus.on('agent:subtask:completed', this.handleSubtaskCompleted.bind(this));
+
+    } catch (error) {
+      console.error('[GitHubAdapter] Connection failed:', error);
+      this.connected = false;
+    }
+  }
+
+  async disconnect(): Promise<void> {
+    this.connected = false;
+    console.warn('[GitHubAdapter] Disconnected');
+  }
+
+  isConnected(): boolean {
+    return this.connected;
+  }
+
+  async sync(event: Event): Promise<void> {
+    // Implemented by specific event handlers
+  }
+
+  /**
+   * Create GitHub issue when BMAD artifact is approved
+   * Uses rich payload with title, contentPreview, and metadata
+   */
+  private async handleArtifactApproved(event: Event): Promise<void> {
+    if (event.type !== 'bmad:artifact:approved' || !this.connected) return;
+
+    const {
+      artifactId,
+      specId,
+      title,
+      artifactType,
+      contentPreview,
+      summary,
+      phase,
+      linkedTasks,
+      approvedAt,
+      requiresFullContent,
+    } = event.payload;
+
+    try {
+      // Build GitHub-flavored markdown issue body
+      const body = [
+        `# ${title}`,
+        '',
+        `> **Artifact Type:** ${artifactType}  `,
+        `> **Phase:** ${phase}  `,
+        `> **Approved:** ${new Date(approvedAt).toLocaleDateString()}  `,
+        `> **Artifact ID:** \`${artifactId}\``,
+        '',
+        '## 📋 Summary',
+        summary || 'No summary available',
+        '',
+        '## 📄 Content Preview',
+        '```',
+        contentPreview,
+        '```',
+        requiresFullContent
+          ? '\n> ⚠️ **Note:** Content truncated. Full artifact available in project workspace.'
+          : '',
+        '',
+        linkedTasks && linkedTasks.length > 0
+          ? `## 🔗 Linked Tasks\n\n${linkedTasks.map((t: string) => `- [ ] ${t}`).join('\n')}`
+          : '',
+        '',
+        '---',
+        '',
+        `<sub>🤖 Auto-generated from BMAD artifact approval | Project: ${specId}</sub>`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const issueNumber = await this.createIssue({
+        title: `[BMAD/${artifactType.toUpperCase()}] ${title}`,
+        body,
+        labels: ['bmad', 'approved', 'enhancement', artifactType, phase],
+      });
+
+      // Store issue number for future progress updates
+      this.specToIssueMap.set(specId, issueNumber);
+
+      console.warn(
+        `[GitHubAdapter] Created issue #${issueNumber} for ${artifactType}: ${title} (${artifactId})`
+      );
+    } catch (error) {
+      console.error('[GitHubAdapter] Failed to create issue:', error);
+    }
+  }
+
+  /**
+   * Update progress when agent completes subtask
+   * Uses rich payload from agent-integration
+   */
+  private async handleSubtaskCompleted(event: Event): Promise<void> {
+    if (event.type !== 'agent:subtask:completed' || !this.connected) return;
+
+    const { subtaskId, sessionId, description, result, duration } = event.payload;
+
+    // Try to find related issue
+    // Note: sessionId might be the specId, or we need mapping
+    const issueNumber = this.specToIssueMap.get(sessionId) || this.specToIssueMap.get(event.projectId);
+
+    if (!issueNumber) {
+      console.warn(
+        `[GitHubAdapter] No issue found for sessionId: ${sessionId}, skipping comment`
+      );
+      return;
+    }
+
+    try {
+      const commentBody =
+        `✅ **Subtask Completed**\n\n` +
+        `**Description:** ${description}\n` +
+        `**Result:** ${result}\n` +
+        `**Duration:** ${(duration / 1000).toFixed(1)}s\n\n` +
+        `---\n*Auto-generated by XAHEEN Agent System*`;
+
+      await this.addComment(issueNumber, commentBody);
+
+      console.warn(
+        `[GitHubAdapter] Posted progress comment to issue #${issueNumber}: ${description}`
+      );
+    } catch (error) {
+      console.error('[GitHubAdapter] Failed to post comment:', error);
+    }
+  }
+
+  /**
+   * Create GitHub issue
+   */
+  private async createIssue(params: {
+    title: string;
+    body: string;
+    labels?: string[];
+  }): Promise<number> {
+    if (!this.config.token || !this.config.owner || !this.config.repo) {
+      throw new Error('GitHub token, owner, or repo not configured');
+    }
+
+    const response = await fetch(
+      `https://api.github.com/repos/${this.config.owner}/${this.config.repo}/issues`,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `token ${this.config.token}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          title: params.title,
+          body: params.body,
+          labels: params.labels || []
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`GitHub API error: ${response.statusText} - ${error}`);
+    }
+
+    const data = await response.json();
+    return data.number;
+  }
+
+  /**
+   * Add comment to GitHub issue
+   */
+  private async addComment(issueNumber: number, body: string): Promise<void> {
+    if (!this.config.token || !this.config.owner || !this.config.repo) {
+      throw new Error('GitHub token, owner, or repo not configured');
+    }
+
+    const response = await fetch(
+      `https://api.github.com/repos/${this.config.owner}/${this.config.repo}/issues/${issueNumber}/comments`,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `token ${this.config.token}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ body })
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`GitHub API error: ${response.statusText} - ${error}`);
+    }
+  }
+
+  /**
+   * Create GitHub PR (for future use)
+   */
+  async createPullRequest(params: {
+    title: string;
+    body: string;
+    head: string;
+    base: string;
+  }): Promise<number> {
+    if (!this.config.token || !this.config.owner || !this.config.repo) {
+      throw new Error('GitHub token, owner, or repo not configured');
+    }
+
+    const response = await fetch(
+      `https://api.github.com/repos/${this.config.owner}/${this.config.repo}/pulls`,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `token ${this.config.token}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(params)
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`GitHub API error: ${response.statusText} - ${error}`);
+    }
+
+    const data = await response.json();
+    return data.number;
+  }
+}
+
+/**
+ * Factory function to create and connect adapter
+ */
+export async function createGitHubAdapter(config: GitHubConfig): Promise<GitHubAdapter> {
+  const adapter = new GitHubAdapter(config);
+  await adapter.connect();
+  return adapter;
+}

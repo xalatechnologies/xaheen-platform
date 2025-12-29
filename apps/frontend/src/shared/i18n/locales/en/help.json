@@ -1,0 +1,74 @@
+{
+  "title": "Help & Learning",
+  "description": "Learn how to use XAHEEN and get support",
+  "quickTips": {
+    "title": "Quick Tips",
+    "keyboard": {
+      "title": "Keyboard Shortcuts",
+      "newTask": "Create new task",
+      "search": "Search",
+      "settings": "Open settings"
+    },
+    "workflow": {
+      "title": "Basic Workflow",
+      "step1": "Create a new task with description",
+      "step2": "AI generates spec and implementation plan",
+      "step3": "Agent builds feature in isolated workspace",
+      "step4": "Review, test, and merge into your project"
+    }
+  },
+  "resources": {
+    "title": "Learning Resources",
+    "documentation": {
+      "title": "Documentation",
+      "description": "Complete guide to XAHEEN features and capabilities"
+    },
+    "gettingStarted": {
+      "title": "Getting Started",
+      "description": "Step-by-step guide for new users"
+    },
+    "quickStart": {
+      "title": "Quick Start Guide",
+      "description": "Get up and running in 5 minutes"
+    },
+    "architecture": {
+      "title": "Architecture Overview",
+      "description": "Understand how XAHEEN works under the hood"
+    }
+  },
+  "support": {
+    "title": "Get Support",
+    "issues": {
+      "title": "Report an Issue",
+      "description": "Found a bug or have a feature request?",
+      "action": "Open GitHub Issue"
+    },
+    "discussions": {
+      "title": "Community Discussions",
+      "description": "Ask questions and share ideas with the community",
+      "action": "Join Discussion"
+    }
+  },
+  "features": {
+    "title": "Feature Overview",
+    "kanban": {
+      "title": "Kanban Board",
+      "description": "Manage tasks with drag-and-drop interface and real-time status updates"
+    },
+    "insights": {
+      "title": "AI Insights",
+      "description": "Ask questions about your codebase and get intelligent answers"
+    },
+    "github": {
+      "title": "GitHub Integration",
+      "description": "Automatically investigate issues and review pull requests"
+    },
+    "memory": {
+      "title": "Knowledge Memory",
+      "description": "AI remembers patterns and learnings across sessions"
+    }
+  },
+  "common": {
+    "openGuide": "Open Guide"
+  }
+}

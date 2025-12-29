@@ -1,0 +1,45 @@
+{
+  "sections": {
+    "project": "Projet",
+    "tools": "Outils",
+    "specs": "Specs"
+  },
+  "items": {
+    "kanban": "Tableau Kanban",
+    "terminals": "Terminaux Agent",
+    "bmad": "Workflow BMAD",
+    "insights": "Insights",
+    "roadmap": "Feuille de route",
+    "ideation": "Idéation",
+    "changelog": "Journal des modifications",
+    "context": "Contexte",
+    "githubIssues": "Issues GitHub",
+    "githubPRs": "PRs GitHub",
+    "gitlabIssues": "Issues GitLab",
+    "worktrees": "Worktrees",
+    "erd": "Canvas ERD",
+    "knowledgeBase": "Base de connaissances",
+    "research": "Recherche",
+    "projectSettings": "Paramètres du projet"
+  },
+  "descriptions": {
+    "projectSettings": "Configurer les paramètres spécifiques au projet"
+  },
+  "actions": {
+    "settings": "Paramètres",
+    "projectSettings": "Paramètres du projet",
+    "help": "Aide & Feedback",
+    "newTask": "Nouvelle tâche"
+  },
+  "tooltips": {
+    "settings": "Paramètres de l'application",
+    "help": "Aide & Feedback"
+  },
+  "messages": {
+    "initializeToCreateTasks": "Initialisez XAHEEN pour créer des tâches"
+  },
+  "selectProject": "Sélectionner un projet",
+  "projects": "Projets",
+  "noProjects": "Aucun projet",
+  "addProject": "Ajouter un projet"
+}

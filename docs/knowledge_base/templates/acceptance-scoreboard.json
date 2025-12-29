@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "specId": "",
+  "specName": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "criteria": [
+    {
+      "id": "AC-001",
+      "category": "functional",
+      "title": "Example: Core feature works",
+      "description": "The main functionality of this feature operates as specified in the requirements.",
+      "requirementRef": "REQ-001",
+      "featureRef": "FEAT-001",
+      "steps": [
+        {
+          "id": "AC-001-S1",
+          "description": "Navigate to the feature entry point",
+          "expected": "Feature UI is displayed without errors"
+        },
+        {
+          "id": "AC-001-S2",
+          "description": "Perform the primary action",
+          "expected": "Action completes successfully with expected result"
+        },
+        {
+          "id": "AC-001-S3",
+          "description": "Verify data persistence",
+          "expected": "Data is saved and retrievable after refresh"
+        }
+      ],
+      "passes": false,
+      "priority": "critical",
+      "tags": ["core", "mvp"]
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "passing": 0,
+    "failing": 1,
+    "criticalFailing": 1
+  }
+}

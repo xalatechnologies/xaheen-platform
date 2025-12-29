@@ -1,0 +1,23 @@
+{
+  "task": "Fix button styling issue",
+  "complexity": "simple",
+  "agentic": {
+    "events": {
+      "enabled": true,
+      "transport": "local"
+    },
+    "reflection": {
+      "enabled": false
+    },
+    "orchestration": {
+      "enabled": false
+    },
+    "governance": {
+      "enabled": false
+    },
+    "audit": {
+      "enabled": true,
+      "level": "minimal"
+    }
+  }
+}

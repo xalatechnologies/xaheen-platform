@@ -1,0 +1,74 @@
+{
+  "title": "Aide et Apprentissage",
+  "description": "Apprenez à utiliser XAHEEN et obtenez de l'aide",
+  "quickTips": {
+    "title": "Conseils Rapides",
+    "keyboard": {
+      "title": "Raccourcis Clavier",
+      "newTask": "Créer une nouvelle tâche",
+      "search": "Rechercher",
+      "settings": "Ouvrir les paramètres"
+    },
+    "workflow": {
+      "title": "Flux de Travail de Base",
+      "step1": "Créer une nouvelle tâche avec description",
+      "step2": "L'IA génère la spec et le plan d'implémentation",
+      "step3": "L'agent construit la fonctionnalité dans un espace isolé",
+      "step4": "Examiner, tester et fusionner dans votre projet"
+    }
+  },
+  "resources": {
+    "title": "Ressources d'Apprentissage",
+    "documentation": {
+      "title": "Documentation",
+      "description": "Guide complet des fonctionnalités et capacités de XAHEEN"
+    },
+    "gettingStarted": {
+      "title": "Démarrage",
+      "description": "Guide étape par étape pour les nouveaux utilisateurs"
+    },
+    "quickStart": {
+      "title": "Guide de Démarrage Rapide",
+      "description": "Commencez en 5 minutes"
+    },
+    "architecture": {
+      "title": "Vue d'ensemble de l'Architecture",
+      "description": "Comprendre comment XAHEEN fonctionne sous le capot"
+    }
+  },
+  "support": {
+    "title": "Obtenir de l'Aide",
+    "issues": {
+      "title": "Signaler un Problème",
+      "description": "Vous avez trouvé un bug ou une demande de fonctionnalité?",
+      "action": "Ouvrir une Issue GitHub"
+    },
+    "discussions": {
+      "title": "Discussions Communautaires",
+      "description": "Posez des questions et partagez des idées avec la communauté",
+      "action": "Rejoindre la Discussion"
+    }
+  },
+  "features": {
+    "title": "Aperçu des Fonctionnalités",
+    "kanban": {
+      "title": "Tableau Kanban",
+      "description": "Gérez les tâches avec interface glisser-déposer et mises à jour en temps réel"
+    },
+    "insights": {
+      "title": "Insights IA",
+      "description": "Posez des questions sur votre base de code et obtenez des réponses intelligentes"
+    },
+    "github": {
+      "title": "Intégration GitHub",
+      "description": "Enquêter automatiquement sur les problèmes et examiner les pull requests"
+    },
+    "memory": {
+      "title": "Mémoire de Connaissances",
+      "description": "L'IA se souvient des modèles et des apprentissages entre les sessions"
+    }
+  },
+  "common": {
+    "openGuide": "Ouvrir le Guide"
+  }
+}

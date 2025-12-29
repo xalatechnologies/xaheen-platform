@@ -1,0 +1,11 @@
+{
+  "semanticSearch": {
+    "title": "Recherche sémantique",
+    "placeholder": "Posez une question sur votre projet...",
+    "provider": "Utilisation des embeddings {{provider}}",
+    "noResults": "Aucun résultat trouvé",
+    "noResultsHint": "Essayez d'autres mots-clés ou ajustez les filtres de catégorie",
+    "resultsCount_one": "{{count}} résultat trouvé",
+    "resultsCount_other": "{{count}} résultats trouvés"
+  }
+}

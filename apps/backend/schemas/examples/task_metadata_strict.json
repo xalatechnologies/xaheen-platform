@@ -1,0 +1,67 @@
+{
+  "task": "Migrate payment processing to new provider",
+  "complexity": "complex",
+  "isAutoProfile": true,
+  "phaseModels": {
+    "spec": "opus",
+    "planning": "opus",
+    "coding": "opus",
+    "qa": "opus"
+  },
+  "phaseThinking": {
+    "spec": "high",
+    "planning": "ultrathink",
+    "coding": "high",
+    "qa": "ultrathink"
+  },
+  "agentic": {
+    "events": {
+      "enabled": true,
+      "transport": "supabase",
+      "emit_subtask_events": true,
+      "emit_session_events": true,
+      "emit_tool_events": true
+    },
+    "reflection": {
+      "enabled": true,
+      "pre_implementation_enabled": true,
+      "mid_execution_enabled": true,
+      "post_execution_enabled": true,
+      "self_critique_mode": "always",
+      "max_revision_attempts": 5,
+      "confidence_threshold": 0.9,
+      "regression_check_enabled": true,
+      "pattern_validation_enabled": true,
+      "security_check_enabled": true
+    },
+    "orchestration": {
+      "enabled": true,
+      "dynamic_routing": true,
+      "cost_optimization": false,
+      "consensus_enabled": true,
+      "consensus_threshold": 0.8,
+      "consensus_agent_count": 3
+    },
+    "governance": {
+      "enabled": true,
+      "checkpoint_mode": "strict",
+      "checkpoint_timeout_minutes": 120,
+      "require_approval_for_high_risk": true,
+      "require_approval_for_deletions": true,
+      "require_approval_for_credentials": true,
+      "require_approval_for_production": true,
+      "max_files_without_approval": 5
+    },
+    "audit": {
+      "enabled": true,
+      "level": "verbose",
+      "log_routing_decisions": true,
+      "log_tool_usage": true,
+      "log_reflection_results": true,
+      "log_consensus_outcomes": true,
+      "log_approvals": true,
+      "supabase_sync_enabled": true
+    },
+    "verbose": true
+  }
+}

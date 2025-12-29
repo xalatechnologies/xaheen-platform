@@ -1,0 +1,68 @@
+import type * as pty from '@lydell/node-pty';
+import type { BrowserWindow } from 'electron';
+import type { RingBuffer } from './ring-buffer';
+
+/**
+ * Terminal process tracking
+ */
+export interface TerminalProcess {
+  id: string;
+  pty: pty.IPty;
+  isClaudeMode: boolean;
+  projectPath?: string;
+  cwd: string;
+  claudeSessionId?: string;
+  claudeProfileId?: string;
+  /** @deprecated Use ringBuffer.toString() instead */
+  outputBuffer: string;
+  /** Efficient ring buffer for terminal output - use this for pushing new data */
+  ringBuffer: RingBuffer;
+  title: string;
+}
+
+/**
+ * Rate limit event data
+ */
+export interface RateLimitEvent {
+  terminalId: string;
+  resetTime: string;
+  detectedAt: string;
+  profileId: string;
+  suggestedProfileId?: string;
+  suggestedProfileName?: string;
+  autoSwitchEnabled: boolean;
+}
+
+/**
+ * OAuth token event data
+ */
+export interface OAuthTokenEvent {
+  terminalId: string;
+  profileId?: string;
+  email?: string;
+  success: boolean;
+  message?: string;
+  detectedAt: string;
+}
+
+/**
+ * Session capture result
+ */
+export interface SessionCaptureResult {
+  sessionId: string | null;
+  captured: boolean;
+}
+
+/**
+ * Terminal creation result
+ */
+export interface TerminalOperationResult {
+  success: boolean;
+  error?: string;
+  outputBuffer?: string;
+}
+
+/**
+ * Window getter function type
+ */
+export type WindowGetter = () => BrowserWindow | null;

@@ -1,0 +1,3 @@
+"""
+BMAD Integration Tests
+"""

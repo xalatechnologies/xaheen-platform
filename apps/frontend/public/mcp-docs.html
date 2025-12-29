@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XAHEEN MCP - Model Context Protocol Server</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-elevated: #18181b;
+      --bg-card: #1c1c1f;
+      --bg-code: #0c0c0e;
+      --border: #27272a;
+      --text: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #10b981;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --yellow: #fbbf24;
+      --red: #ef4444;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, sans-serif;
+      line-height: 1.7;
+    }
+    
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    
+    /* Hero */
+    .hero {
+      padding: 100px 0 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 600px;
+      background: radial-gradient(ellipse, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    
+    .hero h1 {
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    
+    .hero h1 span { color: var(--accent); }
+    
+    .hero .tagline {
+      font-size: 1.375rem;
+      color: var(--text-secondary);
+      max-width: 640px;
+      margin: 0 auto 32px;
+    }
+    
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+    
+    .badge.live::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    
+    .hero-cta {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+    
+    .btn-primary:hover { background: #0d9668; }
+    
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-secondary:hover { background: var(--bg-card); border-color: #3f3f46; }
+    
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      z-index: 100;
+    }
+    
+    nav ul {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+      justify-content: center;
+    }
+    
+    nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    
+    nav a:hover { color: var(--text); }
+    
+    /* Sections */
+    section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    section:last-of-type { border-bottom: none; }
+    
+    .section-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    
+    .section-header h2 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 1.125rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    h3 {
+      font-size: 1.375rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    
+    @media (max-width: 768px) {
+      .features-grid { grid-template-columns: 1fr; }
+    }
+    
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+    
+    .feature-card h4 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .feature-card p {
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+      margin: 0;
+    }
+    
+    /* Connection Tabs */
+    .connection-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    
+    .tab {
+      padding: 10px 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .tab.active, .tab:hover {
+      background: var(--bg-card);
+      color: var(--text);
+      border-color: #3f3f46;
+    }
+    
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    
+    /* Code blocks */
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8125rem;
+      line-height: 1.8;
+    }
+    
+    code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+    
+    .code-header + pre { border-radius: 0 0 12px 12px; }
+    
+    .comment { color: #6b7280; }
+    .string { color: #86efac; }
+    .key { color: #93c5fd; }
+    .number { color: #fbbf24; }
+    
+    /* Tools Grid */
+    .tools-category {
+      margin-bottom: 40px;
+    }
+    
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .category-icon {
+      font-size: 1.25rem;
+    }
+    
+    .category-header h3 { margin-bottom: 0; }
+    
+    .tools-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    
+    .tool-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    
+    .tool-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    
+    .tool-desc {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+    
+    /* SDK Section */
+    .sdk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    
+    @media (max-width: 768px) {
+      .sdk-grid { grid-template-columns: 1fr; }
+    }
+    
+    .sdk-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+    
+    .sdk-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .sdk-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--bg-elevated);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+    
+    .sdk-card h4 {
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+    
+    .sdk-card p {
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+      margin-bottom: 16px;
+    }
+    
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+    }
+    
+    footer a { color: var(--text); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <h1>XAHEEN <span>MCP</span></h1>
+    <p class="tagline">Connect your AI agents to powerful development tools via the Model Context Protocol</p>
+    
+    <div class="hero-badges">
+      <span class="badge live">Server Online</span>
+      <span class="badge">29 Tools</span>
+      <span class="badge">5 Tool Categories</span>
+      <span class="badge">Python & TypeScript SDKs</span>
+    </div>
+    
+    <div class="hero-cta">
+      <a href="#connect" class="btn btn-primary">Get Started</a>
+      <a href="#tools" class="btn btn-secondary">View All Tools</a>
+    </div>
+  </div>
+</section>
+
+<!-- Navigation -->
+<nav>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#connect">Connect</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#sdk">SDKs</a></li>
+    <li><a href="#examples">Examples</a></li>
+  </ul>
+</nav>
+
+<main class="container">
+
+<!-- About Section -->
+<section id="about">
+  <div class="section-header">
+    <h2>What is XAHEEN MCP?</h2>
+    <p>A Model Context Protocol server that gives AI agents access to software development tools</p>
+  </div>
+  
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔌</div>
+      <h4>Universal Connection</h4>
+      <p>Connect from Claude, Cursor, VS Code, or any MCP-compatible client. One server, all your agents.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧠</div>
+      <h4>Knowledge Base</h4>
+      <p>Store and search project knowledge. Semantic search across PRDs, requirements, and documentation.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📋</div>
+      <h4>PRD Generation</h4>
+      <p>Create comprehensive Product Requirements Documents from brief descriptions.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🗺️</div>
+      <h4>Roadmap Management</h4>
+      <p>Build project roadmaps, track phases, and manage tasks with progress metrics.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h4>Build Execution</h4>
+      <p>Create specs, execute builds, and run QA validation through the XAHEEN platform.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧪</div>
+      <h4>Test Automation</h4>
+      <p>Generate test cases, execute test suites, and triage results automatically.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Connect Section -->
+<section id="connect">
+  <div class="section-header">
+    <h2>Connect Your Agent</h2>
+    <p>Add XAHEEN MCP to your favorite AI-powered development tool</p>
+  </div>
+  
+  <div class="connection-tabs">
+    <button class="tab active" onclick="showTab('claude')">Claude Desktop</button>
+    <button class="tab" onclick="showTab('cursor')">Cursor</button>
+    <button class="tab" onclick="showTab('vscode')">VS Code</button>
+    <button class="tab" onclick="showTab('http')">HTTP / cURL</button>
+  </div>
+  
+  <div id="claude" class="tab-content active">
+    <div class="code-header">
+      <span>~/Library/Application Support/Claude/claude_desktop_config.json</span>
+    </div>
+    <pre><code>{
+  <span class="key">"mcpServers"</span>: {
+    <span class="key">"xaheen"</span>: {
+      <span class="key">"url"</span>: <span class="string">"http://xaheen.com:3100"</span>,
+      <span class="key">"transport"</span>: <span class="string">"http"</span>
+    }
+  }
+}</code></pre>
+    <p style="color: var(--text-secondary); margin-top: 16px; font-size: 0.9375rem;">
+      Restart Claude Desktop after saving. Your agent will automatically discover all 29 tools.
+    </p>
+  </div>
+  
+  <div id="cursor" class="tab-content">
+    <div class="code-header">
+      <span>Cursor Settings → MCP Servers</span>
+    </div>
+    <pre><code>{
+  <span class="key">"mcp.servers"</span>: [
+    {
+      <span class="key">"name"</span>: <span class="string">"xaheen"</span>,
+      <span class="key">"url"</span>: <span class="string">"http://xaheen.com:3100"</span>
+    }
+  ]
+}</code></pre>
+  </div>
+  
+  <div id="vscode" class="tab-content">
+    <div class="code-header">
+      <span>.vscode/settings.json</span>
+    </div>
+    <pre><code>{
+  <span class="key">"mcp.servers"</span>: [
+    {
+      <span class="key">"name"</span>: <span class="string">"xaheen"</span>,
+      <span class="key">"url"</span>: <span class="string">"http://xaheen.com:3100"</span>,
+      <span class="key">"enabled"</span>: <span class="number">true</span>
+    }
+  ]
+}</code></pre>
+  </div>
+  
+  <div id="http" class="tab-content">
+    <div class="code-header">
+      <span>Terminal / Any HTTP Client</span>
+    </div>
+    <pre><code><span class="comment"># Health check</span>
+curl http://xaheen.com:3100/health
+
+<span class="comment"># List all available tools</span>
+curl -X POST http://xaheen.com:3100 \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</span>
+
+<span class="comment"># Call a tool</span>
+curl -X POST http://xaheen.com:3100 \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"searchKnowledge","arguments":{"query":"auth"}}}'</span></code></pre>
+  </div>
+</section>
+
+<!-- Tools Section -->
+<section id="tools">
+  <div class="section-header">
+    <h2>Available Tools</h2>
+    <p>29 specialized tools for AI-powered software development</p>
+  </div>
+  
+  <div class="tools-category">
+    <div class="category-header">
+      <span class="category-icon">🧠</span>
+      <h3>Knowledge Base</h3>
+    </div>
+    <div class="tools-list">
+      <div class="tool-item">
+        <div class="tool-name">searchKnowledge</div>
+        <div class="tool-desc">Semantic search across the knowledge base</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">getKnowledgeItem</div>
+        <div class="tool-desc">Retrieve a specific knowledge item by ID</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">addKnowledge</div>
+        <div class="tool-desc">Add new entries to the knowledge base</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="tools-category">
+    <div class="category-header">
+      <span class="category-icon">📋</span>
+      <h3>PRD Generation</h3>
+    </div>
+    <div class="tools-list">
+      <div class="tool-item">
+        <div class="tool-name">createPRD</div>
+        <div class="tool-desc">Generate a full Product Requirements Document</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">updatePRD</div>
+        <div class="tool-desc">Update sections of an existing PRD</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">fetchPRD</div>
+        <div class="tool-desc">Retrieve a PRD by ID</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="tools-category">
+    <div class="category-header">
+      <span class="category-icon">⚡</span>
+      <h3>XAHEEN Platform</h3>
+    </div>
+    <div class="tools-list">
+      <div class="tool-item">
+        <div class="tool-name">createSpec</div>
+        <div class="tool-desc">Create a new spec from a task description</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">executeBuild</div>
+        <div class="tool-desc">Execute a build for a spec</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">runQAValidation</div>
+        <div class="tool-desc">Run QA validation on a spec</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">listSpecs</div>
+        <div class="tool-desc">List all specs in a project</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">getSpec</div>
+        <div class="tool-desc">Get spec details and status</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">getBuildStatus</div>
+        <div class="tool-desc">Check build execution status</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">stopBuild</div>
+        <div class="tool-desc">Stop a running build</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">mergeBuild</div>
+        <div class="tool-desc">Merge completed build changes</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">generateRetrospective</div>
+        <div class="tool-desc">Generate retrospective from spec execution</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">queryMemory</div>
+        <div class="tool-desc">Query Graphiti knowledge graph</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">manageIdeation</div>
+        <div class="tool-desc">Manage ideation sessions</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="tools-category">
+    <div class="category-header">
+      <span class="category-icon">🗺️</span>
+      <h3>Roadmap Management</h3>
+    </div>
+    <div class="tools-list">
+      <div class="tool-item">
+        <div class="tool-name">buildRoadmap</div>
+        <div class="tool-desc">Create a new project roadmap</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">addRoadmapItem</div>
+        <div class="tool-desc">Add phases and milestones</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">addTask</div>
+        <div class="tool-desc">Add tasks to roadmap items</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">updateTask</div>
+        <div class="tool-desc">Update task status and progress</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">getRoadmap</div>
+        <div class="tool-desc">Get roadmap with progress metrics</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="tools-category">
+    <div class="category-header">
+      <span class="category-icon">🧪</span>
+      <h3>Testing</h3>
+    </div>
+    <div class="tools-list">
+      <div class="tool-item">
+        <div class="tool-name">executeTests</div>
+        <div class="tool-desc">Run test suites</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">getTestResults</div>
+        <div class="tool-desc">Retrieve test execution results</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">triageTests</div>
+        <div class="tool-desc">Analyze and triage test failures</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">generateTests</div>
+        <div class="tool-desc">Generate test cases from requirements</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SDK Section -->
+<section id="sdk">
+  <div class="section-header">
+    <h2>SDKs & Libraries</h2>
+    <p>Use these SDKs to integrate XAHEEN MCP into your applications</p>
+  </div>
+  
+  <div class="sdk-grid">
+    <div class="sdk-card">
+      <div class="sdk-header">
+        <div class="sdk-icon">🐍</div>
+        <h4>Python SDK</h4>
+      </div>
+      <p>Async/sync client with typed methods for all tools. Ideal for backend integrations.</p>
+      <pre><code>pip install httpx
+
+<span class="comment"># Usage</span>
+from xaheen_mcp import XaheenMCP
+
+mcp = XaheenMCP(<span class="string">"http://xaheen.com:3100"</span>)
+await mcp.initialize()
+results = await mcp.search_knowledge(<span class="string">"auth"</span>)</code></pre>
+    </div>
+    
+    <div class="sdk-card">
+      <div class="sdk-header">
+        <div class="sdk-icon">📘</div>
+        <h4>TypeScript SDK</h4>
+      </div>
+      <p>Full-featured SDK with workflow builder for complex multi-step operations.</p>
+      <pre><code>import { XaheenAgentSDK } from <span class="string">'@xaheen/mcp-sdk'</span>
+
+const sdk = new XaheenAgentSDK({
+  serverUrl: <span class="string">'http://xaheen.com:3100'</span>
+})
+await sdk.initialize()
+const tools = await sdk.listTools()</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- Examples Section -->
+<section id="examples">
+  <div class="section-header">
+    <h2>Usage Examples</h2>
+    <p>Common workflows using XAHEEN MCP tools</p>
+  </div>
+  
+  <h3>Search Knowledge Base</h3>
+  <pre><code><span class="comment">// Request</span>
+{
+  <span class="key">"jsonrpc"</span>: <span class="string">"2.0"</span>,
+  <span class="key">"id"</span>: <span class="number">1</span>,
+  <span class="key">"method"</span>: <span class="string">"tools/call"</span>,
+  <span class="key">"params"</span>: {
+    <span class="key">"name"</span>: <span class="string">"searchKnowledge"</span>,
+    <span class="key">"arguments"</span>: {
+      <span class="key">"query"</span>: <span class="string">"authentication flow"</span>,
+      <span class="key">"maxResults"</span>: <span class="number">5</span>
+    }
+  }
+}</code></pre>
+
+  <h3 style="margin-top: 40px;">Create a Spec and Execute Build</h3>
+  <pre><code><span class="comment">// Step 1: Create spec</span>
+{
+  <span class="key">"method"</span>: <span class="string">"tools/call"</span>,
+  <span class="key">"params"</span>: {
+    <span class="key">"name"</span>: <span class="string">"createSpec"</span>,
+    <span class="key">"arguments"</span>: {
+      <span class="key">"projectId"</span>: <span class="string">"my-project"</span>,
+      <span class="key">"taskDescription"</span>: <span class="string">"Add OAuth2 login with Google provider"</span>,
+      <span class="key">"complexity"</span>: <span class="string">"standard"</span>
+    }
+  }
+}
+
+<span class="comment">// Step 2: Execute build with returned specId</span>
+{
+  <span class="key">"method"</span>: <span class="string">"tools/call"</span>,
+  <span class="key">"params"</span>: {
+    <span class="key">"name"</span>: <span class="string">"executeBuild"</span>,
+    <span class="key">"arguments"</span>: {
+      <span class="key">"specId"</span>: <span class="string">"spec_abc123"</span>,
+      <span class="key">"projectId"</span>: <span class="string">"my-project"</span>
+    }
+  }
+}</code></pre>
+
+  <h3 style="margin-top: 40px;">Build a Project Roadmap</h3>
+  <pre><code><span class="comment">// Create roadmap and add items</span>
+{
+  <span class="key">"method"</span>: <span class="string">"tools/call"</span>,
+  <span class="key">"params"</span>: {
+    <span class="key">"name"</span>: <span class="string">"buildRoadmap"</span>,
+    <span class="key">"arguments"</span>: {
+      <span class="key">"title"</span>: <span class="string">"Q1 2025 Product Roadmap"</span>,
+      <span class="key">"description"</span>: <span class="string">"Key features and improvements for Q1"</span>,
+      <span class="key">"phases"</span>: [
+        { <span class="key">"name"</span>: <span class="string">"Foundation"</span>, <span class="key">"duration"</span>: <span class="string">"2 weeks"</span> },
+        { <span class="key">"name"</span>: <span class="string">"Core Features"</span>, <span class="key">"duration"</span>: <span class="string">"4 weeks"</span> },
+        { <span class="key">"name"</span>: <span class="string">"Polish & Launch"</span>, <span class="key">"duration"</span>: <span class="string">"2 weeks"</span> }
+      ]
+    }
+  }
+}</code></pre>
+</section>
+
+</main>
+
+<footer>
+  <p>XAHEEN MCP Server v1.0.0 &middot; <a href="http://xaheen.com:3100/health">Server Status</a> &middot; <a href="/">Back to Platform</a></p>
+</footer>
+
+<script>
+function showTab(tabId) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  
+  document.querySelector(`[onclick="showTab('${tabId}')"]`).classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+</script>
+
+</body>
+</html>

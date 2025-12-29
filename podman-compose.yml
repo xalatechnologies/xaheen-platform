@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # API Server
+  api:
+    build:
+      context: ./web-api
+      dockerfile: Dockerfile
+    container_name: xala-pm-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount .xaheen directory for spec storage
+      - /Volumes/Laravel/Xaheen/.xaheen:/app/.xaheen
+      # Mount backend directory so API can spawn subprocess calls
+      - /Volumes/Laravel/Xaheen/apps/backend:/app/backend
+    environment:
+      # API Configuration
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      # Security (from .env file)
+      - API_SECRET_KEY=${API_SECRET_KEY:-NmLpFNn7iLTJ9-d-dDPTYf31eNntab_Xj_Du-xKu420}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin}
+      # Paths
+      - AUTO_CLAUDE_DIR=/app/.xaheen/specs
+      - BACKEND_DIR=/app/backend
+      # CORS
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:5173,http://localhost
+    networks:
+      - xala-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  # Web Dashboard
+  dashboard:
+    build:
+      context: ./apps/web-dashboard
+      dockerfile: Dockerfile
+    container_name: xala-pm-dashboard
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_WS_URL=ws://localhost:8000
+    networks:
+      - xala-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+networks:
+  xala-network:
+    driver: bridge
+
+volumes:
+  # Named volume for specs (optional - currently using bind mount)
+  specs-data:
+    driver: local

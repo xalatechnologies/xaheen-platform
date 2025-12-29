@@ -1,0 +1,348 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://xaheen.dev/schemas/agentic-config.schema.json",
+  "title": "Agentic Configuration Schema",
+  "description": "JSON Schema for configuring agentic design patterns in XAHEEN. This schema defines the structure for per-spec configuration of events, reflection, orchestration, governance, and audit patterns.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "events": {
+      "type": "object",
+      "description": "Configuration for event-driven architecture patterns.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable the event bus system."
+        },
+        "transport": {
+          "type": "string",
+          "enum": ["local", "supabase", "both"],
+          "default": "supabase",
+          "description": "Event transport mechanism. 'local' for in-process events, 'supabase' for real-time sync, 'both' for hybrid."
+        },
+        "emit_subtask_events": {
+          "type": "boolean",
+          "default": true,
+          "description": "Emit events when subtasks start, complete, or fail."
+        },
+        "emit_session_events": {
+          "type": "boolean",
+          "default": true,
+          "description": "Emit events for agent session lifecycle."
+        },
+        "emit_tool_events": {
+          "type": "boolean",
+          "default": false,
+          "description": "Emit events for individual tool calls. Can be noisy; enable for debugging."
+        },
+        "connect_timeout_seconds": {
+          "type": "number",
+          "default": 5.0,
+          "minimum": 1.0,
+          "maximum": 60.0,
+          "description": "Timeout for event bus connection in seconds."
+        }
+      }
+    },
+    "reflection": {
+      "type": "object",
+      "description": "Configuration for self-validation and reflection loops.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable reflection patterns."
+        },
+        "pre_implementation_enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run reflection before implementing each subtask to validate approach."
+        },
+        "mid_execution_enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run reflection during execution to catch issues early."
+        },
+        "post_execution_enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run reflection after execution to verify success."
+        },
+        "self_critique_mode": {
+          "type": "string",
+          "enum": ["disabled", "high_risk_only", "always"],
+          "default": "high_risk_only",
+          "description": "When to run self-critique. 'disabled' skips entirely, 'high_risk_only' for risky operations, 'always' for every change."
+        },
+        "max_revision_attempts": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Maximum number of revision attempts before giving up."
+        },
+        "confidence_threshold": {
+          "type": "number",
+          "default": 0.7,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Minimum confidence score required to proceed without revision."
+        },
+        "regression_check_enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check for potential regressions after each change."
+        },
+        "pattern_validation_enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Validate that changes follow project patterns."
+        },
+        "security_check_enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run security checks on code changes."
+        }
+      }
+    },
+    "orchestration": {
+      "type": "object",
+      "description": "Configuration for agent orchestration and routing patterns.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable orchestration patterns."
+        },
+        "dynamic_routing": {
+          "type": "boolean",
+          "default": true,
+          "description": "Dynamically route tasks to appropriate agent types based on complexity."
+        },
+        "cost_optimization": {
+          "type": "boolean",
+          "default": true,
+          "description": "Optimize for cost by using cheaper models for simpler tasks."
+        },
+        "consensus_enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable multi-agent consensus for critical decisions."
+        },
+        "consensus_threshold": {
+          "type": "number",
+          "default": 0.7,
+          "minimum": 0.5,
+          "maximum": 1.0,
+          "description": "Required agreement ratio for consensus decisions."
+        },
+        "consensus_agent_count": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 2,
+          "maximum": 5,
+          "description": "Number of agents to use for consensus decisions."
+        },
+        "max_parallel_agents": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Maximum number of agents that can run in parallel."
+        },
+        "agent_timeout_seconds": {
+          "type": "integer",
+          "default": 3600,
+          "minimum": 60,
+          "maximum": 86400,
+          "description": "Timeout for individual agent sessions in seconds."
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "description": "Configuration for human oversight and approval checkpoints.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable governance checkpoints."
+        },
+        "checkpoint_mode": {
+          "type": "string",
+          "enum": ["disabled", "manual", "auto", "strict"],
+          "default": "auto",
+          "description": "Checkpoint mode. 'disabled' skips all, 'manual' requires explicit request, 'auto' triggers on conditions, 'strict' requires approval for most changes."
+        },
+        "checkpoint_timeout_minutes": {
+          "type": "integer",
+          "default": 60,
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Timeout for awaiting human approval in minutes."
+        },
+        "require_approval_for_high_risk": {
+          "type": "boolean",
+          "default": true,
+          "description": "Require human approval for high-risk operations."
+        },
+        "require_approval_for_deletions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Require human approval for file deletions."
+        },
+        "require_approval_for_credentials": {
+          "type": "boolean",
+          "default": true,
+          "description": "Require human approval for credential modifications."
+        },
+        "require_approval_for_production": {
+          "type": "boolean",
+          "default": true,
+          "description": "Require human approval for production deployments."
+        },
+        "max_files_without_approval": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum files that can be modified without approval."
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "description": "Configuration for decision logging and audit trails.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable audit logging."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["minimal", "standard", "detailed", "verbose"],
+          "default": "detailed",
+          "description": "Audit logging verbosity level."
+        },
+        "log_routing_decisions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Log agent routing decisions."
+        },
+        "log_tool_usage": {
+          "type": "boolean",
+          "default": true,
+          "description": "Log individual tool usage."
+        },
+        "log_reflection_results": {
+          "type": "boolean",
+          "default": true,
+          "description": "Log reflection loop outcomes."
+        },
+        "log_consensus_outcomes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Log consensus decision outcomes."
+        },
+        "log_approvals": {
+          "type": "boolean",
+          "default": true,
+          "description": "Log human approval decisions."
+        },
+        "supabase_sync_enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Sync audit logs to Supabase for persistence."
+        }
+      }
+    },
+    "verbose": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable verbose logging for debugging."
+    },
+    "dry_run": {
+      "type": "boolean",
+      "default": false,
+      "description": "Run in dry-run mode without making actual changes."
+    }
+  },
+  "examples": [
+    {
+      "description": "Minimal configuration - events and basic audit only",
+      "value": {
+        "events": {
+          "enabled": true,
+          "transport": "local"
+        },
+        "reflection": {
+          "enabled": false
+        },
+        "orchestration": {
+          "enabled": false
+        },
+        "governance": {
+          "enabled": false
+        },
+        "audit": {
+          "enabled": true,
+          "level": "minimal"
+        }
+      }
+    },
+    {
+      "description": "Standard configuration - balanced settings for most tasks",
+      "value": {
+        "reflection": {
+          "enabled": true,
+          "self_critique_mode": "high_risk_only",
+          "max_revision_attempts": 3
+        },
+        "orchestration": {
+          "enabled": true,
+          "dynamic_routing": true,
+          "cost_optimization": true
+        },
+        "governance": {
+          "checkpoint_mode": "auto"
+        },
+        "audit": {
+          "level": "detailed"
+        }
+      }
+    },
+    {
+      "description": "Strict configuration - maximum oversight for critical changes",
+      "value": {
+        "reflection": {
+          "enabled": true,
+          "self_critique_mode": "always",
+          "max_revision_attempts": 5,
+          "confidence_threshold": 0.9
+        },
+        "orchestration": {
+          "consensus_enabled": true,
+          "consensus_threshold": 0.8,
+          "consensus_agent_count": 3
+        },
+        "governance": {
+          "enabled": true,
+          "checkpoint_mode": "strict",
+          "require_approval_for_high_risk": true,
+          "require_approval_for_deletions": true,
+          "max_files_without_approval": 5
+        },
+        "audit": {
+          "level": "verbose"
+        }
+      }
+    }
+  ]
+}
